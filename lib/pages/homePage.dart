@@ -12,7 +12,6 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-
   int _selectedIndex = 2;
 
   void _onItemTapped(int index) {
@@ -40,32 +39,21 @@ final List<Widget> _pages = [
         onTap: _onItemTapped,
 
         items: const [
-
           BottomNavigationBarItem(
             icon: Icon(Icons.calendar_today),
             label: "Bookings",
           ),
 
-          BottomNavigationBarItem(
-            icon: Icon(Icons.build),
-            label: "Services",
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.build), label: "Services"),
 
           BottomNavigationBarItem(
             icon: Icon(Icons.dashboard),
             label: "Dashboard",
           ),
 
-          BottomNavigationBarItem(
-            icon: Icon(Icons.group),
-            label: "Employees",
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.group), label: "Employees"),
 
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: "Customers",
-          ),
-
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: "Customers"),
         ],
       ),
     );
