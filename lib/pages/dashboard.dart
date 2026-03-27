@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:myapp/pages/bookingspage.dart'; // adjust import path as needed
+import 'loginpage.dart';
+
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -7,95 +10,640 @@ class DashboardPage extends StatefulWidget {
   State<DashboardPage> createState() => _DashboardPageState();
 }
 
-class _DashboardPageState extends State<DashboardPage> {
+class _DashboardPageState extends State<DashboardPage>
+    with SingleTickerProviderStateMixin {
   final double todayRevenue = 0;
   final double weekRevenue = 0;
   final double monthRevenue = 0;
   final int bookingsToday = 0;
 
   final List<double> revenueFlow = [0, 120, 80, 200, 60, 150, 90];
-  final List<String> revenueLabels = ['TUE','WED','THU','FRI','SAT','SUN','MON'];
+  final List<String> revenueLabels = ['TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN', 'MON'];
 
   final List<double> trafficData = [10, 40, 80, 120, 60, 90, 30, 50, 20];
-  final List<String> trafficLabels = ['9AM','10AM','11AM','12PM','1PM','2PM','3PM','4PM','5PM'];
+  final List<String> trafficLabels = ['9AM', '10AM', '11AM', '12PM', '1PM', '2PM', '3PM', '4PM', '5PM'];
+
+  // ── Sidebar state ──────────────────────────────────────────────────────────
+  bool _sidebarOpen = false;
+  late AnimationController _sidebarAnim;
+  late Animation<Offset> _slideAnim;
+
+  // ── Upcoming bookings (pull from dummyBookings, filter future) ─────────────
+  List<Booking> get _upcomingBookings {
+    final now = DateTime.now();
+    return dummyBookings
+        .where((b) => b.start.isAfter(now) && b.status != 'cancelled')
+        .toList()
+      ..sort((a, b) => a.start.compareTo(b.start));
+  }
+
+  bool get _hasNotifications => _upcomingBookings.isNotEmpty;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0F),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+  void initState() {
+    super.initState();
+    _sidebarAnim = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 280),
+    );
+    _slideAnim = Tween<Offset>(
+      begin: const Offset(1.0, 0.0),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _sidebarAnim, curve: Curves.easeOut));
+  }
+
+  @override
+  void dispose() {
+    _sidebarAnim.dispose();
+    super.dispose();
+  }
+
+  void _toggleSidebar() {
+    setState(() => _sidebarOpen = !_sidebarOpen);
+    _sidebarOpen ? _sidebarAnim.forward() : _sidebarAnim.reverse();
+  }
+
+  void _closeSidebar() {
+    setState(() => _sidebarOpen = false);
+    _sidebarAnim.reverse();
+  }
+
+  void _openNotifications() {
+    final upcoming = _upcomingBookings;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF13131A),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      isScrollControlled: true,
+      builder: (_) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: 0.55,
+        maxChildSize: 0.85,
+        minChildSize: 0.3,
+        builder: (_, ctrl) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Dashboard',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
+              // handle
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.white24,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                "Overview of your salon's performance.",
-                style: TextStyle(color: Colors.grey[500], fontSize: 13),
-              ),
-
-              const SizedBox(height: 24),
 
               Row(
                 children: [
-                  Expanded(child: _StatCard(label: 'TODAY', badge: '—', value: '₹${todayRevenue.toStringAsFixed(0)}', sub: 'Revenue')),
-                  const SizedBox(width: 10),
-                  Expanded(child: _StatCard(label: 'WEEK', badge: '7d', value: '₹${weekRevenue.toStringAsFixed(0)}', sub: 'Revenue')),
+                  const Icon(Icons.notifications_outlined,
+                      color: Color(0xFFFFC107), size: 20),
+                  const SizedBox(width: 8),
+                  const Text('Upcoming Bookings',
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold)),
+                  const Spacer(),
+                  if (upcoming.isNotEmpty)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFC107).withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        '${upcoming.length} new',
+                        style: const TextStyle(
+                            color: Color(0xFFFFC107),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600),
+                      ),
+                    ),
                 ],
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(child: _StatCard(label: 'MONTH', badge: '30d', value: '₹${monthRevenue.toStringAsFixed(0)}', sub: 'Revenue')),
-                  const SizedBox(width: 10),
-                  Expanded(child: _StatCard(label: 'BOOKINGS', badge: '#', value: '$bookingsToday', sub: 'Today')),
-                ],
-              ),
-
-              const SizedBox(height: 24),
-
-              _ChartCard(
-                title: 'REVENUE FLOW',
-                subtitle: 'Weekly performance',
-                child: _BarChart(
-                  values: revenueFlow,
-                  labels: revenueLabels,
-                  barColor: const Color(0xFF6C63FF),
-                  yPrefix: '₹',
-                ),
               ),
 
               const SizedBox(height: 16),
 
-              _ChartCard(
-                title: 'TRAFFIC (9AM - 5PM)',
-                subtitle: 'Hourly bookings',
-                child: _BarChart(
-                  values: trafficData,
-                  labels: trafficLabels,
-                  barColor: const Color(0xFF4A90E2),
-                  yPrefix: '',
-                ),
-              ),
-
-              const SizedBox(height: 20),
+              upcoming.isEmpty
+                  ? Expanded(
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.calendar_today_outlined,
+                                color: Colors.grey[700], size: 40),
+                            const SizedBox(height: 10),
+                            Text('No upcoming bookings',
+                                style: TextStyle(
+                                    color: Colors.grey[500], fontSize: 14)),
+                          ],
+                        ),
+                      ),
+                    )
+                  : Expanded(
+                      child: ListView.separated(
+                        controller: ctrl,
+                        itemCount: upcoming.length,
+                        separatorBuilder: (_, __) =>
+                            const SizedBox(height: 10),
+                        itemBuilder: (_, i) {
+                          final b = upcoming[i];
+                          return _NotifCard(booking: b);
+                        },
+                      ),
+                    ),
             ],
           ),
         ),
       ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        // ── Main page ────────────────────────────────────────────────────────
+        Scaffold(
+          backgroundColor: const Color(0xFF0A0A0F),
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+
+                  // ── Header row ─────────────────────────────────────────
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Dashboard',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 28,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              "Overview of your salon's performance.",
+                              style: TextStyle(
+                                  color: Colors.grey[500], fontSize: 13),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // 🔔 Bell button
+                      GestureDetector(
+                        onTap: _openNotifications,
+                        child: Stack(
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFC107).withOpacity(0.12),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                    color: const Color(0xFFFFC107).withOpacity(0.3)),
+                              ),
+                              child: const Icon(Icons.notifications_outlined,
+                                  color: Color(0xFFFFC107), size: 20),
+                            ),
+                            // red dot if there are upcoming bookings
+                            if (_hasNotifications)
+                              Positioned(
+                                top: 6,
+                                right: 6,
+                                child: Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: const BoxDecoration(
+                                    color: Colors.redAccent,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(width: 10),
+
+                      // ☰ Hamburger button
+                      GestureDetector(
+                        onTap: _toggleSidebar,
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF1E1E2A),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                                color: Colors.white.withOpacity(0.08)),
+                          ),
+                          child: const Icon(Icons.menu,
+                              color: Colors.white, size: 20),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  // ── Stat cards ─────────────────────────────────────────
+                  Row(
+                    children: [
+                      Expanded(
+                          child: _StatCard(
+                              label: 'TODAY',
+                              badge: '—',
+                              value: '₹${todayRevenue.toStringAsFixed(0)}',
+                              sub: 'Revenue')),
+                      const SizedBox(width: 10),
+                      Expanded(
+                          child: _StatCard(
+                              label: 'WEEK',
+                              badge: '7d',
+                              value: '₹${weekRevenue.toStringAsFixed(0)}',
+                              sub: 'Revenue')),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                          child: _StatCard(
+                              label: 'MONTH',
+                              badge: '30d',
+                              value: '₹${monthRevenue.toStringAsFixed(0)}',
+                              sub: 'Revenue')),
+                      const SizedBox(width: 10),
+                      Expanded(
+                          child: _StatCard(
+                              label: 'BOOKINGS',
+                              badge: '#',
+                              value: '$bookingsToday',
+                              sub: 'Today')),
+                    ],
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  _ChartCard(
+                    title: 'REVENUE FLOW',
+                    subtitle: 'Weekly performance',
+                    child: _BarChart(
+                      values: revenueFlow,
+                      labels: revenueLabels,
+                      barColor: const Color(0xFF6C63FF),
+                      yPrefix: '₹',
+                    ),
+                  ),
+
+                  const SizedBox(height: 16),
+
+                  _ChartCard(
+                    title: 'TRAFFIC (9AM - 5PM)',
+                    subtitle: 'Hourly bookings',
+                    child: _BarChart(
+                      values: trafficData,
+                      labels: trafficLabels,
+                      barColor: const Color(0xFF4A90E2),
+                      yPrefix: '',
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+          ),
+        ),
+
+        // ── Dim overlay when sidebar open ────────────────────────────────────
+        if (_sidebarOpen)
+          GestureDetector(
+            onTap: _closeSidebar,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 280),
+              opacity: _sidebarOpen ? 1.0 : 0.0,
+              child: Container(color: Colors.black54),
+            ),
+          ),
+
+        // ── Sidebar panel ────────────────────────────────────────────────────
+        Positioned(
+          top: 0,
+          bottom: 0,
+          right: 0,
+          width: 260,
+          child: SlideTransition(
+            position: _slideAnim,
+            child: Material(
+              color: const Color(0xFF13131A),
+              child: SafeArea(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+
+                    // Sidebar header
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 20, 16, 0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text('Menu',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold)),
+                          GestureDetector(
+                            onTap: _closeSidebar,
+                            child: const Icon(Icons.close,
+                                color: Colors.grey, size: 22),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 8),
+                    Divider(color: Colors.white.withOpacity(0.07)),
+                    const SizedBox(height: 8),
+
+                    // Salon label
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Text('YOUR SALON',
+                          style: TextStyle(
+                              color: Colors.grey[600],
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 1.2)),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Help / Support
+                    _SidebarItem(
+                      icon: Icons.help_outline_rounded,
+                      label: 'Help / Support',
+                      onTap: () {
+                        _closeSidebar();
+                        showDialog(
+                          context: context,
+                          builder: (_) => AlertDialog(
+                            backgroundColor: const Color(0xFF1E1E2A),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14)),
+                            title: const Text('Help & Support',
+                                style: TextStyle(color: Colors.white)),
+                            content: Text(
+                              'For support, reach us at:\nriyoshi.salon@gmail.com',
+                              style: TextStyle(
+                                  color: Colors.grey[400], fontSize: 14),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text('Close',
+                                    style:
+                                        TextStyle(color: Color(0xFF6C63FF))),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+
+                    const SizedBox(height: 4),
+
+                    // Logout
+                    _SidebarItem(
+                      icon: Icons.logout_rounded,
+                      label: 'Logout',
+                      iconColor: Colors.redAccent,
+                      labelColor: Colors.redAccent,
+                      onTap: () {
+                        _closeSidebar();
+                        showDialog(
+                          context: context,
+                          builder: (_) => AlertDialog(
+                            backgroundColor: const Color(0xFF1E1E2A),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14)),
+                            title: const Text('Logout?',
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold)),
+                            content: Text(
+                              'Are you sure you want to log out?',
+                              style: TextStyle(
+                                  color: Colors.grey[400], fontSize: 14),
+                            ),
+                            actions: [
+                              
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: Text('Cancel',
+                                    style:
+                                        TextStyle(color: Colors.grey[400])),
+                              ),
+                              ElevatedButton(
+                                  onPressed: () {
+                                    Navigator.pop(context);
+
+                                    Navigator.pushAndRemoveUntil(
+                                      context,
+                                      MaterialPageRoute(builder: (_) => LoginPage()),
+                                      (route) => false,
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF3A1A1A),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ),
+                                  child: const Text('Yes, Logout',
+                                      style: TextStyle(color: Colors.redAccent)),
+                                ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+
+                    const Spacer(),
+
+                    // App version footer
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                      child: Text('v1.0.0',
+                          style: TextStyle(
+                              color: Colors.grey[700], fontSize: 11)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
+// ── Sidebar menu item ─────────────────────────────────────────────────────────
+class _SidebarItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final Color iconColor;
+  final Color labelColor;
+
+  const _SidebarItem({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.iconColor = Colors.white70,
+    this.labelColor = Colors.white,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          children: [
+            Icon(icon, color: iconColor, size: 20),
+            const SizedBox(width: 14),
+            Text(label,
+                style: TextStyle(
+                    color: labelColor,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Notification card ─────────────────────────────────────────────────────────
+class _NotifCard extends StatelessWidget {
+  final Booking booking;
+  const _NotifCard({required this.booking});
+
+  String _fmtTime(DateTime t) {
+    final h = t.hour > 12 ? t.hour - 12 : t.hour == 0 ? 12 : t.hour;
+    final m = t.minute.toString().padLeft(2, '0');
+    final ampm = t.hour >= 12 ? 'PM' : 'AM';
+    return '$h:$m $ampm';
+  }
+
+  String _fmtDate(DateTime d) {
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return '${d.day} ${months[d.month - 1]}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Color statusColor = booking.status == 'pending'
+        ? const Color(0xFFFFB74D)
+        : const Color(0xFF4CAF82);
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1E1E2A),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withOpacity(0.06)),
+      ),
+      child: Row(
+        children: [
+          // left accent bar
+          Container(
+            width: 3,
+            height: 48,
+            margin: const EdgeInsets.only(right: 12),
+            decoration: BoxDecoration(
+              color: statusColor,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(booking.customerName,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text(booking.service,
+                    style:
+                        TextStyle(color: Colors.grey[400], fontSize: 12)),
+              ],
+            ),
+          ),
+
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(_fmtDate(booking.start),
+                  style: TextStyle(color: Colors.grey[500], fontSize: 11)),
+              const SizedBox(height: 2),
+              Text(
+                '${_fmtTime(booking.start)} - ${_fmtTime(booking.end)}',
+                style: TextStyle(
+                    color: Colors.grey[300],
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500),
+              ),
+              const SizedBox(height: 4),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: statusColor.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  booking.status == 'pending' ? '● Pending' : '● Confirmed',
+                  style: TextStyle(
+                      color: statusColor,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Stat Card ─────────────────────────────────────────────────────────────────
 class _StatCard extends StatelessWidget {
   final String label;
   final String badge;
@@ -124,58 +672,47 @@ class _StatCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                label,
-                style: TextStyle(
-                  color: Colors.grey[500],
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1,
-                ),
-              ),
+              Text(label,
+                  style: TextStyle(
+                      color: Colors.grey[500],
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 1)),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
                   color: Colors.white.withOpacity(0.08),
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Text(
-                  badge,
-                  style: const TextStyle(color: Colors.grey, fontSize: 10),
-                ),
+                child: Text(badge,
+                    style:
+                        const TextStyle(color: Colors.grey, fontSize: 10)),
               ),
             ],
           ),
           const SizedBox(height: 10),
-          Text(
-            value,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+          Text(value,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
-          Text(
-            sub,
-            style: TextStyle(color: Colors.grey[600], fontSize: 12),
-          ),
+          Text(sub, style: TextStyle(color: Colors.grey[600], fontSize: 12)),
         ],
       ),
     );
   }
 }
 
+// ── Chart Card ────────────────────────────────────────────────────────────────
 class _ChartCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final Widget child;
 
-  const _ChartCard({
-    required this.title,
-    required this.subtitle,
-    required this.child,
-  });
+  const _ChartCard(
+      {required this.title, required this.subtitle, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -190,20 +727,15 @@ class _ChartCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
-            ),
-          ),
+          Text(title,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.2)),
           const SizedBox(height: 2),
-          Text(
-            subtitle,
-            style: TextStyle(color: Colors.grey[600], fontSize: 11),
-          ),
+          Text(subtitle,
+              style: TextStyle(color: Colors.grey[600], fontSize: 11)),
           const SizedBox(height: 20),
           child,
         ],
@@ -212,6 +744,7 @@ class _ChartCard extends StatelessWidget {
   }
 }
 
+// ── Bar Chart ─────────────────────────────────────────────────────────────────
 class _BarChart extends StatelessWidget {
   final List<double> values;
   final List<String> labels;
@@ -231,7 +764,6 @@ class _BarChart extends StatelessWidget {
     const chartHeight = 120.0;
     const ySteps = 4;
 
-    // generate y axis labels: 0, 25%, 50%, 75%, 100% of max
     final yLabels = List.generate(ySteps + 1, (i) {
       final val = (maxVal / ySteps) * i;
       return '$yPrefix${val.toStringAsFixed(0)}';
@@ -240,23 +772,20 @@ class _BarChart extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        // ── Y axis ──
         SizedBox(
           width: 36,
           height: chartHeight + 20,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.end,
-            children: yLabels.map((l) => Text(
-              l,
-              style: TextStyle(color: Colors.grey[600], fontSize: 8),
-            )).toList(),
+            children: yLabels
+                .map((l) => Text(l,
+                    style:
+                        TextStyle(color: Colors.grey[600], fontSize: 8)))
+                .toList(),
           ),
         ),
-
         const SizedBox(width: 6),
-
-        // ── bars + x labels ──
         Expanded(
           child: Column(
             children: [
@@ -266,7 +795,8 @@ class _BarChart extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: values.map((v) {
-                    final barH = maxVal == 0 ? 4.0 : (v / maxVal) * chartHeight;
+                    final barH =
+                        maxVal == 0 ? 4.0 : (v / maxVal) * chartHeight;
                     return Container(
                       width: 18,
                       height: barH < 4 ? 4 : barH,
@@ -281,10 +811,11 @@ class _BarChart extends StatelessWidget {
               const SizedBox(height: 8),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: labels.map((l) => Text(
-                  l,
-                  style: TextStyle(color: Colors.grey[600], fontSize: 8),
-                )).toList(),
+                children: labels
+                    .map((l) => Text(l,
+                        style: TextStyle(
+                            color: Colors.grey[600], fontSize: 8)))
+                    .toList(),
               ),
             ],
           ),

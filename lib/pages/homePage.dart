@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:myapp/pages/dashboard.dart';
 import 'package:myapp/pages/bookingsPage.dart';
-
+import 'package:myapp/pages/servicesPage.dart';
+import 'package:myapp/pages/employeesPage.dart';
+import 'package:myapp/pages/customers_page.dart';
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -21,10 +23,10 @@ class _HomePageState extends State<HomePage> {
 
 final List<Widget> _pages = [
   BookingsPage(),
-  Center(child: Text("Services Page")),
-  DashboardPage(),   // ← change this line
-  Center(child: Text("Employees Page")),
-  Center(child: Text("Customers Page")),
+  ServicesPage(),
+  DashboardPage(),   
+  EmployeesPage(),
+  CustomersPage(),
 ];
 
   @override
