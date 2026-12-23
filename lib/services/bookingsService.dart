@@ -35,6 +35,9 @@ class BookingService {
           )
           .timeout(const Duration(seconds: 30));
 
+      print('Response status: ${res.statusCode}');
+      print('Response body: ${res.body}');
+
       if (res.statusCode != 200 && res.statusCode != 201) {
         throw Exception('Failed to create appointment (${res.statusCode})');
       }

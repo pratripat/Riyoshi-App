@@ -119,8 +119,7 @@ class _CustomersPageState extends State<CustomersPage> {
     if (_query.trim().isEmpty) return _allCustomers;
     final q = _query.trim().toLowerCase();
     return _allCustomers
-        .where((c) =>
-            c.name.toLowerCase().contains(q) || c.phone.contains(q))
+        .where((c) => c.name.toLowerCase().contains(q) || c.phone.contains(q))
         .toList();
   }
 
@@ -136,7 +135,8 @@ class _CustomersPageState extends State<CustomersPage> {
       context: context,
       backgroundColor: const Color(0xFF13131A),
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
       isScrollControlled: true,
       builder: (_) => Padding(
         padding: const EdgeInsets.fromLTRB(24, 24, 24, 36),
@@ -151,8 +151,9 @@ class _CustomersPageState extends State<CustomersPage> {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 20),
                 decoration: BoxDecoration(
-                    color: Colors.white24,
-                    borderRadius: BorderRadius.circular(2)),
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
 
@@ -163,17 +164,23 @@ class _CustomersPageState extends State<CustomersPage> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('CUSTOMER',
-                        style: TextStyle(
-                            color: Colors.grey[500],
-                            fontSize: 10,
-                            letterSpacing: 1)),
+                    Text(
+                      'CUSTOMER',
+                      style: TextStyle(
+                        color: Colors.grey[500],
+                        fontSize: 10,
+                        letterSpacing: 1,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text(c.name,
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold)),
+                    Text(
+                      c.name,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ],
                 ),
                 GestureDetector(
@@ -196,32 +203,37 @@ class _CustomersPageState extends State<CustomersPage> {
               child: Column(
                 children: [
                   _DetailRow(
-                      icon: Icons.phone_outlined,
-                      label: 'PHONE',
-                      value: c.phone),
+                    icon: Icons.phone_outlined,
+                    label: 'PHONE',
+                    value: c.phone,
+                  ),
                   const SizedBox(height: 12),
                   _DetailRow(
-                      icon: Icons.repeat_rounded,
-                      label: 'TOTAL VISITS',
-                      value:
-                          '${c.visits} visit${c.visits != 1 ? 's' : ''}'),
+                    icon: Icons.repeat_rounded,
+                    label: 'TOTAL VISITS',
+                    value: '${c.visits} visit${c.visits != 1 ? 's' : ''}',
+                  ),
                   const SizedBox(height: 12),
                   _DetailRow(
-                      icon: Icons.person_outline,
-                      label: 'SPECIALIST',
-                      value: c.specialistWorked),
+                    icon: Icons.person_outline,
+                    label: 'SPECIALIST',
+                    value: c.specialistWorked,
+                  ),
                 ],
               ),
             ),
 
             const SizedBox(height: 20),
 
-            Text('SERVICES AVAILED',
-                style: TextStyle(
-                    color: Colors.grey[500],
-                    fontSize: 10,
-                    letterSpacing: 1,
-                    fontWeight: FontWeight.w600)),
+            Text(
+              'SERVICES AVAILED',
+              style: TextStyle(
+                color: Colors.grey[500],
+                fontSize: 10,
+                letterSpacing: 1,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
             const SizedBox(height: 10),
 
             // Service chips
@@ -230,23 +242,29 @@ class _CustomersPageState extends State<CustomersPage> {
               runSpacing: 8,
               children: c.servicesAvailed
                   .toSet()
-                  .map((s) => Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color:
-                              const Color(0xFF6C63FF).withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                              color: const Color(0xFF6C63FF)
-                                  .withOpacity(0.3)),
+                  .map(
+                    (s) => Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF6C63FF).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: const Color(0xFF6C63FF).withValues(alpha: 0.3),
                         ),
-                        child: Text(s,
-                            style: const TextStyle(
-                                color: Color(0xFF9D96FF),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500)),
-                      ))
+                      ),
+                      child: Text(
+                        s,
+                        style: const TextStyle(
+                          color: Color(0xFF9D96FF),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  )
                   .toList(),
             ),
 
@@ -269,14 +287,14 @@ class _CustomersPageState extends State<CustomersPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-
               // ── Header ──────────────────────────────────────────────
               const Text(
                 'Customer Management',
                 style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold),
+                  color: Colors.white,
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 4),
               Text(
@@ -290,43 +308,53 @@ class _CustomersPageState extends State<CustomersPage> {
               TextField(
                 controller: _searchCtrl,
                 onChanged: (v) => setState(() => _query = v),
-                style:
-                    const TextStyle(color: Colors.white, fontSize: 14),
+                style: const TextStyle(color: Colors.white, fontSize: 14),
                 cursorColor: const Color(0xFF6C63FF),
                 decoration: InputDecoration(
                   hintText: 'Search by name or phone...',
-                  hintStyle:
-                      TextStyle(color: Colors.grey[600], fontSize: 13),
-                  prefixIcon: Icon(Icons.search,
-                      color: Colors.grey[600], size: 20),
+                  hintStyle: TextStyle(color: Colors.grey[600], fontSize: 13),
+                  prefixIcon: Icon(
+                    Icons.search,
+                    color: Colors.grey[600],
+                    size: 20,
+                  ),
                   suffixIcon: _query.isNotEmpty
                       ? GestureDetector(
                           onTap: () {
                             _searchCtrl.clear();
                             setState(() => _query = '');
                           },
-                          child: Icon(Icons.close,
-                              color: Colors.grey[600], size: 18),
+                          child: Icon(
+                            Icons.close,
+                            color: Colors.grey[600],
+                            size: 18,
+                          ),
                         )
                       : null,
                   filled: true,
                   fillColor: const Color(0xFF13131A),
                   contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 12),
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide(
-                        color: Colors.white.withOpacity(0.1)),
+                      color: Colors.white.withValues(alpha: 0.1),
+                    ),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide(
-                        color: Colors.white.withOpacity(0.08)),
+                      color: Colors.white.withValues(alpha: 0.08),
+                    ),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(10),
                     borderSide: const BorderSide(
-                        color: Color(0xFF6C63FF), width: 1.5),
+                      color: Color(0xFF6C63FF),
+                      width: 1.5,
+                    ),
                   ),
                 ),
               ),
@@ -336,8 +364,7 @@ class _CustomersPageState extends State<CustomersPage> {
               // ── Count ────────────────────────────────────────────────
               Text(
                 '${customers.length} customer${customers.length != 1 ? 's' : ''}',
-                style:
-                    TextStyle(color: Colors.grey[500], fontSize: 13),
+                style: TextStyle(color: Colors.grey[500], fontSize: 13),
               ),
 
               const SizedBox(height: 12),
@@ -345,51 +372,67 @@ class _CustomersPageState extends State<CustomersPage> {
               // ── Table header ─────────────────────────────────────────
               Container(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: 14, vertical: 10),
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFF1E1E2A),
                   borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(12)),
-                  border:
-                      Border.all(color: Colors.white.withOpacity(0.06)),
+                    top: Radius.circular(12),
+                  ),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.06),
+                  ),
                 ),
                 child: Row(
                   children: [
                     // Name — fixed width
                     const SizedBox(
                       width: 90,
-                      child: Text('Name',
-                          style: TextStyle(
-                              color: Colors.grey,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600)),
+                      child: Text(
+                        'Name',
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                     // Visits — fixed width
                     const SizedBox(
                       width: 80,
-                      child: Text('Visits',
-                          style: TextStyle(
-                              color: Colors.grey,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600)),
+                      child: Text(
+                        'Visits',
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                     // Services — takes remaining space
                     Expanded(
-                      child: Text('Services Availed',
-                          style: TextStyle(
-                              color: Colors.grey[400],
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600)),
+                      child: Text(
+                        'Services Availed',
+                        style: TextStyle(
+                          color: Colors.grey[400],
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                     // Specialist — fixed width
                     const SizedBox(
                       width: 90,
-                      child: Text('Specialist',
-                          style: TextStyle(
-                              color: Colors.grey,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600),
-                          overflow: TextOverflow.ellipsis),
+                      child: Text(
+                        'Specialist',
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ],
                 ),
@@ -402,21 +445,29 @@ class _CustomersPageState extends State<CustomersPage> {
                         decoration: BoxDecoration(
                           color: const Color(0xFF13131A),
                           borderRadius: const BorderRadius.vertical(
-                              bottom: Radius.circular(12)),
+                            bottom: Radius.circular(12),
+                          ),
                           border: Border.all(
-                              color: Colors.white.withOpacity(0.06)),
+                            color: Colors.white.withValues(alpha: 0.06),
+                          ),
                         ),
                         child: Center(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.people_outline,
-                                  color: Colors.grey[700], size: 40),
+                              Icon(
+                                Icons.people_outline,
+                                color: Colors.grey[700],
+                                size: 40,
+                              ),
                               const SizedBox(height: 10),
-                              Text('No customers found',
-                                  style: TextStyle(
-                                      color: Colors.grey[500],
-                                      fontSize: 14)),
+                              Text(
+                                'No customers found',
+                                style: TextStyle(
+                                  color: Colors.grey[500],
+                                  fontSize: 14,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -425,15 +476,17 @@ class _CustomersPageState extends State<CustomersPage> {
                         decoration: BoxDecoration(
                           color: const Color(0xFF13131A),
                           borderRadius: const BorderRadius.vertical(
-                              bottom: Radius.circular(12)),
+                            bottom: Radius.circular(12),
+                          ),
                           border: Border.all(
-                              color: Colors.white.withOpacity(0.06)),
+                            color: Colors.white.withValues(alpha: 0.06),
+                          ),
                         ),
                         child: ListView.separated(
                           itemCount: customers.length,
-                          separatorBuilder: (_, __) => Divider(
+                          separatorBuilder: (_, _) => Divider(
                             height: 1,
-                            color: Colors.white.withOpacity(0.05),
+                            color: Colors.white.withValues(alpha: 0.05),
                           ),
                           itemBuilder: (_, i) {
                             final c = customers[i];
@@ -441,11 +494,14 @@ class _CustomersPageState extends State<CustomersPage> {
                               onTap: () => _showDetail(c),
                               borderRadius: i == customers.length - 1
                                   ? const BorderRadius.vertical(
-                                      bottom: Radius.circular(12))
+                                      bottom: Radius.circular(12),
+                                    )
                                   : BorderRadius.zero,
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 14),
+                                  horizontal: 14,
+                                  vertical: 14,
+                                ),
                                 child: Row(
                                   children: [
                                     // Name — fixed width, matches header
@@ -454,9 +510,10 @@ class _CustomersPageState extends State<CustomersPage> {
                                       child: Text(
                                         c.name,
                                         style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 14),
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 14,
+                                        ),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
@@ -469,17 +526,21 @@ class _CustomersPageState extends State<CustomersPage> {
                                           Container(
                                             width: 10,
                                             height: 10,
-                                            margin: const EdgeInsets.only(right: 6),
+                                            margin: const EdgeInsets.only(
+                                              right: 6,
+                                            ),
                                             decoration: BoxDecoration(
                                               color: const Color(0xFF6C63FF),
-                                              borderRadius: BorderRadius.circular(2),
+                                              borderRadius:
+                                                  BorderRadius.circular(2),
                                             ),
                                           ),
                                           Text(
                                             '${c.visits} Visit${c.visits != 1 ? 's' : ''}',
                                             style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 13),
+                                              color: Colors.white,
+                                              fontSize: 13,
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -490,8 +551,9 @@ class _CustomersPageState extends State<CustomersPage> {
                                       child: Text(
                                         c.servicesAvailed.join(', '),
                                         style: TextStyle(
-                                            color: Colors.grey[400],
-                                            fontSize: 12),
+                                          color: Colors.grey[400],
+                                          fontSize: 12,
+                                        ),
                                         overflow: TextOverflow.ellipsis,
                                         maxLines: 1,
                                       ),
@@ -503,8 +565,9 @@ class _CustomersPageState extends State<CustomersPage> {
                                       child: Text(
                                         c.specialistWorked,
                                         style: TextStyle(
-                                            color: Colors.grey[400],
-                                            fontSize: 13),
+                                          color: Colors.grey[400],
+                                          fontSize: 13,
+                                        ),
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
@@ -529,8 +592,11 @@ class _DetailRow extends StatelessWidget {
   final IconData icon;
   final String label;
   final String value;
-  const _DetailRow(
-      {required this.icon, required this.label, required this.value});
+  const _DetailRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -542,18 +608,24 @@ class _DetailRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label,
-                  style: TextStyle(
-                      color: Colors.grey[500],
-                      fontSize: 9,
-                      letterSpacing: 1,
-                      fontWeight: FontWeight.w600)),
+              Text(
+                label,
+                style: TextStyle(
+                  color: Colors.grey[500],
+                  fontSize: 9,
+                  letterSpacing: 1,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
               const SizedBox(height: 2),
-              Text(value,
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500)),
+              Text(
+                value,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ],
           ),
         ),

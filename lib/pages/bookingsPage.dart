@@ -220,7 +220,9 @@ class _BookingsPageState extends State<BookingsPage> {
                   decoration: BoxDecoration(
                     color: const Color(0xFF1E1E2A),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white.withOpacity(0.08)),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.08),
+                    ),
                   ),
                   child: _isLoading
                       ? const SizedBox(
@@ -685,7 +687,7 @@ class _DayGrid extends StatelessWidget {
                         decoration: BoxDecoration(
                           border: Border(
                             top: BorderSide(
-                              color: Colors.white.withOpacity(0.07),
+                              color: Colors.white.withValues(alpha: 0.07),
                             ),
                           ),
                         ),
@@ -749,7 +751,7 @@ class _DayGrid extends StatelessWidget {
                         onTap: () => onBookingTap(b),
                         child: Container(
                           decoration: BoxDecoration(
-                            color: blockColor.withOpacity(0.15),
+                            color: blockColor.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(6),
                             border: Border(
                               left: BorderSide(color: blockColor, width: 3),
@@ -830,7 +832,7 @@ class _NavBtn extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFF1E1E2A),
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: Colors.white.withOpacity(0.08)),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
         ),
         child: Text(
           label,

@@ -21,7 +21,7 @@ class _PasswordFieldState extends State<PasswordField> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: 300,
       height: 30,
       child: TextField(
@@ -177,7 +177,7 @@ class _LoginPageState extends State<LoginPage> {
 
               const SizedBox(height: 24),
 
-              Container(
+              SizedBox(
                 width: 300,
                 height: 30,
                 child: TextField(
@@ -212,7 +212,7 @@ class _LoginPageState extends State<LoginPage> {
 
               const SizedBox(height: 16),
 
-              Container(
+              SizedBox(
                 width: 300,
                 height: 30,
                 child: ElevatedButton(
